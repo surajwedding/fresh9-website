@@ -37,12 +37,12 @@ export default function Home() {
         width={180}
         height={80}
         priority
-        className="h-auto w-[155px] md:w-[175px]"
+        className="h-auto w-[110px] md:w-[175px]"
       />
     </div>
 
     {/* Desktop Navigation */}
-    <nav className="flex items-center gap-3 rounded-full bg-white/90 px-2 py-2 shadow-inner">
+    <nav className="hidden items-center gap-3 rounded-full bg-white/90 px-2 py-2 shadow-inner md:flex">
 
       <a
         href="#menu"
@@ -91,7 +91,7 @@ export default function Home() {
 
       {/* Hero */}
       {/* Premium Hero */}
-<section className="relative flex min-h-screen items-center justify-center overflow-hidden px-6 pt-36">
+<section className="relative flex items-center justify-center overflow-hidden px-6 pb-16 pt-32 md:min-h-screen md:pb-0 md:pt-36">
 
   {/* Animated Glow */}
   <motion.div
@@ -208,7 +208,7 @@ export default function Home() {
   </div>
 </section>
 {/* Simple Plans — customer chooses a goal, not items */}
-<section id="plans" className="mx-auto max-w-7xl px-6 py-24">
+<section id="plans" className="mx-auto max-w-7xl px-5 py-14 md:px-6 md:py-24">
   <div className="text-center">
     <span className="rounded-full bg-green-100 px-5 py-2 text-sm font-medium text-green-700">Simple Plans 🌿</span>
     <h2 className="mt-5 text-4xl font-bold text-gray-900 md:text-5xl">Pick a Plan. We Decide the Menu.</h2>
@@ -274,7 +274,7 @@ export default function Home() {
       {/* Premium Menu */}
 <section
   id="menu"
-  className="mx-auto max-w-7xl px-6 py-24"
+  className="mx-auto max-w-7xl px-5 py-14 md:px-6 md:py-24"
 >
   <div className="text-center">
     <span className="rounded-full bg-green-100 px-5 py-2 text-sm font-medium text-green-700">
@@ -290,7 +290,7 @@ export default function Home() {
     </p>
   </div>
 
-  <div className="mt-16 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+  <div className="mt-10 grid grid-cols-2 gap-4 md:mt-16 md:gap-6 lg:grid-cols-4">
     {products.map((item, i) => (
       <motion.div
         key={i}
@@ -304,12 +304,12 @@ export default function Home() {
             alt={item.name}
             width={500}
             height={500}
-            className="mx-auto h-[220px] md:h-[260px] w-auto object-contain transition-transform duration-500 group-hover:scale-110"
+            className="mx-auto h-[120px] md:h-[260px] w-auto object-contain transition-transform duration-500 group-hover:scale-110"
           />
         </div>
 
-        <div className="p-6 text-center">
-          <h3 className="text-2xl font-semibold text-gray-900">
+        <div className="p-4 text-center md:p-6">
+          <h3 className="text-base font-semibold text-gray-900 md:text-2xl">
             {item.name}
           </h3>
 
@@ -329,7 +329,7 @@ export default function Home() {
   </div>
 </section>
 {/* How Fresh 9 Works */}
-<section className="bg-[#F9FFF9] px-6 py-24">
+<section className="bg-[#F9FFF9] px-5 py-14 md:px-6 md:py-24">
   <div className="mx-auto max-w-7xl text-center">
 
     <span className="rounded-full bg-green-100 px-5 py-2 text-sm font-medium text-green-700">
@@ -405,7 +405,7 @@ export default function Home() {
 </section>
 <section
   id="subscription"
-  className="bg-[#F7FFF7] px-6 py-24"
+  className="bg-[#F7FFF7] px-5 py-14 md:px-6 md:py-24"
 >
   <div className="mx-auto max-w-7xl text-center">
     
@@ -537,7 +537,7 @@ export default function Home() {
 {/* FAQ Section */}
 <section
   id="faq"
-  className="bg-white px-6 py-24"
+  className="bg-white px-5 py-14 md:px-6 md:py-24"
 >
   <div className="mx-auto max-w-4xl text-center">
 
@@ -614,12 +614,19 @@ export default function Home() {
 <a
   href="https://wa.me/916002026780?text=Hi%20Fresh%209%20🌿%20I%20would%20like%20to%20know%20more%20about%20healthy%20breakfast%20plans."
   target="_blank"
-  className="fixed bottom-8 right-6 z-50 rounded-full bg-[#25D366] p-5 shadow-2xl hover:scale-110 transition"
+  className="fixed bottom-8 right-6 z-50 hidden rounded-full bg-[#25D366] p-5 shadow-2xl transition hover:scale-110 md:block"
 >
   <FaWhatsapp className="text-white text-[34px]" />
 </a>
+
+{/* Mobile sticky trial bar */}
+<div className="fixed inset-x-0 bottom-0 z-50 border-t border-green-100 bg-white/95 p-3 shadow-2xl backdrop-blur md:hidden">
+  <a href={`https://wa.me/916002026780?text=${encodeURIComponent("Hi Fresh 9 🌿 I want to book tomorrow's trial for ₹99. My area is: ")}`} target="_blank" className="flex items-center justify-center gap-2 rounded-full bg-[#25D366] py-3.5 text-base font-bold text-white">
+    <FaWhatsapp className="text-xl" /> Book tomorrow&apos;s trial · ₹99
+  </a>
+</div>
 {/* Footer */}
-<footer className="bg-[#0F172A] text-white px-6 py-16">
+<footer className="bg-[#0F172A] px-6 pb-28 pt-16 text-white md:pb-16">
   <div className="mx-auto grid max-w-7xl gap-12 md:grid-cols-3">
 
     {/* Brand */}
