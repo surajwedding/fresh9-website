@@ -252,8 +252,9 @@ export default function Home() {
       </span>
       <span className="ml-2 font-bold text-red-700">left</span>
     </p>
-    <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-sm font-semibold text-amber-900 md:text-base">
-      <span className="rounded-full bg-white px-4 py-1.5 shadow-sm">🚚 Day: <strong>{dayLabel}</strong></span>
+    <p className="mt-3 text-sm font-bold uppercase tracking-wide text-amber-800">🚚 Your delivery will reach on</p>
+    <div className="mt-2 flex flex-wrap items-center justify-center gap-2 text-sm font-semibold text-amber-900 md:text-base">
+      <span className="rounded-full bg-white px-4 py-1.5 shadow-sm">Day: <strong>{dayLabel}</strong></span>
       <span className="rounded-full bg-white px-4 py-1.5 shadow-sm">📅 Date: <strong>{dateOnly}</strong></span>
       <span className="rounded-full bg-white px-4 py-1.5 shadow-sm">🕖 Time: <strong>7–9 AM</strong></span>
     </div>
