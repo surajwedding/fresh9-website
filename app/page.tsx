@@ -1,14 +1,11 @@
 "use client";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { FaInstagram } from "react-icons/fa";
 import { FaWhatsapp } from "react-icons/fa";
 import {
-  ArrowRight,
   Leaf,
-  Clock3,
-  Menu,
   ChevronDown,
 } from "lucide-react";
 
@@ -40,7 +37,87 @@ const products = [
 ];
 
 export default function Home() {
-  useEffect(() => {
+  const [timeLeft, setTimeLeft] =
+  useState("");
+const [menuData, setMenuData] =
+  useState({
+    juice: "",
+    meal: "",
+    addon: "",
+    customers: 0,
+  });
+useEffect(() => {
+  const updateTimer = () => {
+    const now = new Date();
+
+    const deadline =
+      new Date();
+
+    deadline.setHours(
+      22,
+      0,
+      0,
+      0
+    ); // 10 PM
+
+    if (now > deadline) {
+      deadline.setDate(
+        deadline.getDate() + 1
+      );
+    }
+
+    const diff =
+      deadline.getTime() -
+      now.getTime();
+
+    const hours =
+      Math.floor(
+        diff / (1000 * 60 * 60)
+      );
+
+    const minutes =
+      Math.floor(
+        (diff %
+          (1000 * 60 * 60)) /
+          (1000 * 60)
+      );
+
+    const seconds =
+      Math.floor(
+        (diff %
+          (1000 * 60)) /
+          1000
+      );
+
+    setTimeLeft(
+      `${String(hours).padStart(
+        2,
+        "0"
+      )}:${String(
+        minutes
+      ).padStart(
+        2,
+        "0"
+      )}:${String(
+        seconds
+      ).padStart(
+        2,
+        "0"
+      )}`
+    );
+  };
+
+  updateTimer();
+
+  const interval =
+    setInterval(
+      updateTimer,
+      1000
+    );
+
+  const cleanupTimer = () => clearInterval(interval);
+
+  
   const nextBadge = document.querySelector(
     "nextjs-portal"
   ) as HTMLElement | null;
@@ -48,6 +125,37 @@ export default function Home() {
   if (nextBadge) {
     nextBadge.style.display = "none";
   }
+
+  return cleanupTimer;
+}, []);
+useEffect(() => {
+  const fetchMenu =
+    async () => {
+      try {
+        const response =
+          await fetch(
+            "/api/menu"
+          );
+
+        const data =
+          await response.json();
+
+        setMenuData({
+          juice:
+            data.menu.juice,
+          meal:
+            data.menu.meal,
+          addon:
+            data.menu.addon,
+          customers:
+            data.customers,
+        });
+      } catch (error) {
+        console.error(error);
+      }
+    };
+
+  fetchMenu();
 }, []);
   return (
     <main className="bg-gradient-to-b from-[#F4FFF4] to-white min-h-screen">
@@ -102,6 +210,14 @@ export default function Home() {
       className="hidden shrink-0 rounded-full bg-green-700 px-3 py-2 text-xs text-white md:block md:px-5 md:py-3 md:text-sm"
     >
       Start Your Morning 🌿
+    </a>
+
+    {/* My Account */}
+    <a
+      href="/login"
+      className="hidden shrink-0 rounded-full border border-green-700 px-3 py-2 text-xs font-medium text-green-700 transition hover:bg-green-50 md:block md:px-5 md:py-3 md:text-sm"
+    >
+      My Account
     </a>
 
     {/* Mobile Menu Placeholder */}
@@ -222,16 +338,17 @@ export default function Home() {
     <motion.div
       animate={{ y: [0, 10, 0] }}
       transition={{ repeat: Infinity, duration: 2 }}
-      className="mt-16 flex justify-center"
+      className="mt-6 flex justify-center"
     >
       <ChevronDown className="h-8 w-8 text-green-700 opacity-60" />
     </motion.div>
   </div>
 </section>
+{/* Daily Experience Section */}
 
       {/* Menu */}
       {/* Trust Strip */}
-<section className="relative z-20 -mt-12 px-6">
+<section className="px-6 py-20 bg-[#F8FFF8]">
   <div className="mx-auto max-w-6xl rounded-[40px] border border-white/30 bg-white/80 p-5 shadow-2xl backdrop-blur-xl">
 
     <div className="grid gap-4 md:grid-cols-4">
@@ -313,6 +430,91 @@ export default function Home() {
           <p className="text-sm text-gray-500">
             Healthy variety
           </p>
+        </div>
+      </motion.div>
+
+    </div>
+  </div>
+</section>
+<section className="-mt-28 px-6 py-10 relative z-20">
+  <div className="mx-auto max-w-7xl">
+
+    <div className="grid gap-6 md:grid-cols-2">
+
+      {/* Today's Menu */}
+      <motion.div
+        whileHover={{ y: -8 }}
+        className="rounded-[32px] bg-white border border-gray-100 p-7 shadow-sm hover:shadow-xl transition"
+      >
+        <div className="text-3xl">🥤</div>
+
+        <h3 className="mt-4 text-2xl font-bold text-gray-900">
+          Today’s Menu
+        </h3>
+
+        <div className="mt-5 space-y-3 text-gray-600">
+          <p>{menuData.juice}</p>
+          <p>{menuData.meal}</p>
+          <p>{menuData.addon}</p>
+        </div>
+
+        <p className="mt-5 text-sm text-green-700 font-medium">
+          Freshly prepared today 🌿
+        </p>
+      </motion.div>
+
+      {/* Countdown */}
+      <motion.div
+        whileHover={{ y: -8 }}
+        className="rounded-[32px] bg-gradient-to-br from-green-700 to-green-600 text-white p-7 shadow-xl"
+      >
+        <div className="text-3xl">⏰</div>
+
+        <h3 className="mt-4 text-2xl font-bold">
+          Order Closes In
+        </h3>
+
+        <div className="mt-6 text-4xl font-bold">
+          {timeLeft}
+        </div>
+
+        <p className="mt-4 text-green-100">
+          Place your order before 10 PM
+        </p>
+      </motion.div>
+
+      {/* Health Tip */}
+      <motion.div
+        whileHover={{ y: -8 }}
+        className="rounded-[32px] bg-[#F8FFF8] border border-green-100 p-7 shadow-sm hover:shadow-xl transition"
+      >
+        <div className="text-3xl">💡</div>
+
+        <h3 className="mt-4 text-2xl font-bold text-gray-900">
+          Health Tip
+        </h3>
+
+        <p className="mt-5 leading-7 text-gray-600">
+          Warm water before breakfast helps digestion,
+          hydration &amp; better metabolism 🌿
+        </p>
+      </motion.div>
+
+      {/* Stats */}
+      <motion.div
+        whileHover={{ y: -8 }}
+        className="rounded-[32px] bg-white border border-gray-100 p-7 shadow-sm hover:shadow-xl transition"
+      >
+        <div className="text-3xl">📊</div>
+
+        <h3 className="mt-4 text-2xl font-bold text-gray-900">
+          Fresh9 Community
+        </h3>
+
+        <div className="mt-5 space-y-3 text-gray-700">
+          <p>🌿 Launching soon in Guwahati</p>
+          <p>📦 Fresh delivery 6 days a week</p>
+          <p>⏰ At your door before 9 AM</p>
         </div>
       </motion.div>
 
@@ -769,6 +971,10 @@ export default function Home() {
           6 Fresh Deliveries
         </p>
 
+        <p className="mt-1 font-medium text-green-700">
+          Just ₹117 per breakfast
+        </p>
+
         <p className="text-sm text-gray-400">
           Sunday Off
         </p>
@@ -803,6 +1009,10 @@ export default function Home() {
           13 Fresh Deliveries
         </p>
 
+        <p className="mt-1 font-medium text-green-700">
+          Just ₹115 per breakfast
+        </p>
+
         <p className="text-sm text-gray-400">
           Sunday Off
         </p>
@@ -831,6 +1041,10 @@ export default function Home() {
 
         <p className="mt-3 text-gray-500">
           26 Fresh Deliveries
+        </p>
+
+        <p className="mt-1 font-medium text-green-700">
+          Just ₹104 per breakfast
         </p>
 
         <p className="text-sm text-gray-400">

@@ -12,10 +12,31 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const metadata = {
+export const metadata: Metadata = {
+  metadataBase: new URL("https://fresh9.co.in"),
   title: "Fresh 9 | Healthy Breakfast Delivery in Guwahati",
   description:
-    "Fresh juices, fruit bowls & healthy breakfasts delivered before 9 AM in Guwahati.",
+    "Fresh juices, fruit bowls & healthy breakfasts delivered before 9 AM in Guwahati. No refined sugar, prepared fresh every morning, Sunday off.",
+  keywords: [
+    "healthy breakfast delivery Guwahati",
+    "fresh juice delivery Guwahati",
+    "fruit bowl delivery Guwahati",
+    "breakfast subscription Guwahati",
+    "Fresh 9",
+  ],
+  openGraph: {
+    title: "Fresh 9 | Healthy Breakfast Delivery in Guwahati",
+    description:
+      "Fresh juices, fruit bowls & healthy breakfasts delivered before 9 AM in Guwahati.",
+    url: "https://fresh9.co.in",
+    siteName: "Fresh 9",
+    locale: "en_IN",
+    type: "website",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 export default function RootLayout({
