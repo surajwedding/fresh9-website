@@ -410,16 +410,15 @@ export default function Home() {
   <div className="mx-auto max-w-7xl text-center">
     
     <span className="rounded-full bg-green-100 px-5 py-2 text-sm font-medium text-green-700">
-      Subscription Plans 🌿
+      Daily Fresh Subscription 🌿
     </span>
 
     <h2 className="mt-5 text-4xl font-bold text-gray-900 md:text-5xl">
-      Healthy Mornings Made Easy
+      Longer Plan, Bigger Saving
     </h2>
 
     <p className="mx-auto mt-4 max-w-2xl text-gray-500">
-      Fresh breakfasts delivered before 9 AM.
-      Sunday Off for freshness & quality.
+      Daily Fresh plan (1 bowl + 1 juice) delivered before 9 AM, 6 days a week. Sundays off.
     </p>
 
     <div className="mt-16 grid gap-8 md:grid-cols-3">
@@ -461,18 +460,14 @@ export default function Home() {
       {/* 15 Day */}
       <motion.div
         whileHover={{ y: -10 }}
-        className="rounded-[32px] border-2 border-green-700 bg-white p-8 shadow-xl"
+        className="rounded-[32px] border bg-white p-8 shadow-sm hover:shadow-2xl transition"
       >
-        <div className="mb-4 inline-block rounded-full bg-green-700 px-4 py-1 text-sm text-white">
-          Most Popular
-        </div>
-
         <h3 className="text-2xl font-bold text-gray-900">
           15 Day Plan
         </h3>
 
         <div className="mt-5 text-5xl font-bold text-green-700">
-          ₹1749
+          ₹1,559
         </div>
 
         <p className="mt-3 text-gray-500">
@@ -480,7 +475,7 @@ export default function Home() {
         </p>
 
         <p className="mt-1 font-medium text-green-700">
-          Just ₹135 per breakfast
+          Just ₹120 per breakfast
         </p>
 
         <p className="text-sm text-gray-400">
@@ -499,14 +494,18 @@ export default function Home() {
       {/* 30 Day */}
       <motion.div
         whileHover={{ y: -10 }}
-        className="rounded-[32px] border bg-white p-8 shadow-sm hover:shadow-2xl transition"
+        className="relative rounded-[32px] border-2 border-green-700 bg-gradient-to-b from-green-50 to-white p-8 shadow-xl"
       >
+        <div className="mb-4 inline-block rounded-full bg-green-700 px-4 py-1 text-sm font-semibold text-white">
+          Best Value · Save ₹364
+        </div>
         <h3 className="text-2xl font-bold text-gray-900">
           30 Day Plan
         </h3>
 
-        <div className="mt-5 text-5xl font-bold text-green-700">
-          ₹3349
+        <div className="mt-5 flex items-end justify-center gap-3">
+          <span className="text-2xl font-semibold text-gray-400 line-through">₹3,354</span>
+          <span className="text-5xl font-bold text-green-700">₹2,990</span>
         </div>
 
         <p className="mt-3 text-gray-500">
@@ -514,7 +513,7 @@ export default function Home() {
         </p>
 
         <p className="mt-1 font-medium text-green-700">
-          Just ₹129 per breakfast
+          Just ₹115 per breakfast
         </p>
 
         <p className="text-sm text-gray-400">
