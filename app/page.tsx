@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { FaInstagram } from "react-icons/fa";
@@ -21,6 +21,18 @@ const products = [
 ];
 
 export default function Home() {
+  const [now, setNow] = useState(new Date());
+  useEffect(() => { const t = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(t); }, []);
+  const cutoff = new Date(now); cutoff.setHours(20, 0, 0, 0);
+  const beforeCutoff = now < cutoff;
+  const nextCutoff = beforeCutoff ? cutoff : new Date(cutoff.getTime() + 86400000);
+  const secsLeft = Math.max(0, Math.floor((nextCutoff.getTime() - now.getTime()) / 1000));
+  const deliveryDate = new Date(now.getTime() + (beforeCutoff ? 86400000 : 172800000));
+  if (deliveryDate.getDay() === 0) deliveryDate.setDate(deliveryDate.getDate() + 1);
+  const launchDate = new Date("2027-03-01T00:00:00");
+  const showDate = deliveryDate < launchDate ? launchDate : deliveryDate;
+  const dateLabel = showDate.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" });
+  const [selectedDay, setSelectedDay] = useState<any>(null);
   const [coords, setCoords] = useState("");
   const [areaStatus, setAreaStatus] = useState<"idle" | "checking" | "inside" | "outside" | "denied">("idle");
   const checkLocation = () => {
@@ -229,6 +241,13 @@ export default function Home() {
   </div>
 </section>
 
+
+<div className="mx-auto max-w-4xl px-5 pt-6 md:px-6">
+  <div className="rounded-full bg-amber-100 px-5 py-3 text-center text-sm font-semibold text-amber-900 md:text-base">
+    ⏰ Order by 8 PM tonight — {String(Math.floor(secsLeft / 3600)).padStart(2, "0")}:{String(Math.floor((secsLeft % 3600) / 60)).padStart(2, "0")}:{String(secsLeft % 60).padStart(2, "0")} left · Delivery: {dateLabel}, 7–9 AM
+  </div>
+</div>
+
 {/* Delivery area checker */}
 <section className="mx-auto max-w-4xl px-5 pt-4 md:px-6">
   <div className="rounded-[32px] border border-green-100 bg-white p-7 text-center shadow-xl md:p-10">
@@ -242,14 +261,14 @@ export default function Home() {
       <div className="mt-6 rounded-[24px] bg-green-50 p-6">
         <p className="text-xl font-bold text-green-800">Great news — we will deliver to you!</p>
         <p className="mt-1 text-gray-600">Your home is inside our launch area. Join the trial list and we will message you before launch.</p>
-        <a href={`https://wa.me/916002026780?text=${encodeURIComponent(`Hi Fresh 9 🌿 My home is inside your launch area. Please add me to the trial list. My name is: . My location: https://maps.google.com/?q=${coords}`)}`} target="_blank" className="mt-4 inline-block rounded-full bg-[#25D366] px-7 py-3 font-bold text-white">Join the Trial List</a>
+        <a href={`https://wa.me/916002026780?text=${encodeURIComponent(`Hi Fresh 9! Please add me to the trial list.\nMy location: https://maps.google.com/?q=${coords}`)}`} target="_blank" className="mt-4 inline-block rounded-full bg-[#25D366] px-7 py-3 font-bold text-white">Join the Trial List</a>
       </div>
     )}
     {areaStatus === "outside" && (
       <div className="mt-6 rounded-[24px] bg-amber-50 p-6">
         <p className="text-xl font-bold text-gray-900">Almost there — coming to your area soon!</p>
         <p className="mt-1 text-gray-600">We are starting near Ganeshguri and expanding step by step. Join the waitlist and you will be first to know when we reach you.</p>
-        <a href={`https://wa.me/916002026780?text=${encodeURIComponent(`Hi Fresh 9 🌿 Please add me to the waitlist. My name is: . My location: https://maps.google.com/?q=${coords}`)}`} target="_blank" className="mt-4 inline-block rounded-full bg-green-700 px-7 py-3 font-bold text-white">Join the Waitlist</a>
+        <a href={`https://wa.me/916002026780?text=${encodeURIComponent(`Hi Fresh 9! Please add me to the waitlist for my area.\nMy location: https://maps.google.com/?q=${coords}`)}`} target="_blank" className="mt-4 inline-block rounded-full bg-green-700 px-7 py-3 font-bold text-white">Join the Waitlist</a>
       </div>
     )}
     {areaStatus === "denied" && (
@@ -280,16 +299,16 @@ export default function Home() {
     </div>
     <div className="relative mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {[
-        { day: "Monday", bowl: "Banana Peanut Overnight Oats", juice: "Green Glow", img: "/images/overnight-oats.png", tag: "Filling Start" },
-        { day: "Tuesday", bowl: "Sprout Chaat Bowl", juice: "ABC Glow", img: "/images/fresh-start-combo.png", tag: "Protein Day" },
-        { day: "Wednesday", bowl: "Seasonal Fruit Bowl", juice: "Masala Chaas", img: "/images/fresh-fruit-bowl.png", tag: "Light & Fresh" },
-        { day: "Thursday", bowl: "Chia Pudding Bowl", juice: "Pineapple Ginger", img: "/images/power-morning-combo.png", tag: "Creamy Day" },
-        { day: "Friday", bowl: "Yogurt Granola Bowl", juice: "Sattu Power", img: "/images/fresh-fruit-bowl.png", tag: "Crunch Day" },
-        { day: "Saturday", bowl: "Assam Black Rice Pudding", juice: "Orange Carrot", img: "/images/power-morning-combo.png", tag: "Weekend Special" },
+        { day: "Monday", bowl: "Banana Peanut Overnight Oats", desc: "Oats soaked overnight with milk, banana and peanut butter. Filling and keeps you full till lunch.", emoji: "🥣🍌🥜", drinkDesc: "Cucumber, mint and kaji nemu. Cool and refreshing.", drinkEmoji: "🥒🌿🍋", juice: "Green Glow", img: "/images/overnight-oats.png", tag: "Filling Start" },
+        { day: "Tuesday", bowl: "Sprout Chaat Bowl", desc: "Moong-chana sprouts with cucumber, tomato and chaat masala. Chatpata and full of protein.", emoji: "🌱🥒🍅", drinkDesc: "Apple, beetroot and carrot. Sweet, earthy and good for glow.", drinkEmoji: "🍎🫜🥕", juice: "ABC Glow", img: "/images/fresh-start-combo.png", tag: "Protein Day" },
+        { day: "Wednesday", bowl: "Seasonal Fruit Bowl", desc: "4–5 seasonal fruits with seeds on top. Light, sweet and fresh.", emoji: "🍎🍌🍊", drinkDesc: "Curd, mint and roasted jeera. Cool and easy on the stomach.", drinkEmoji: "🥛🌿", juice: "Masala Chaas", img: "/images/fresh-fruit-bowl.png", tag: "Light & Fresh" },
+        { day: "Thursday", bowl: "Chia Pudding Bowl", desc: "Chia seeds set in coconut milk with fruit on top. Creamy and rich in fibre.", emoji: "🥥🍓", drinkDesc: "Pineapple, mint and ginger. Tangy with a small kick.", drinkEmoji: "🍍🌿🫚", juice: "Pineapple Ginger", img: "/images/power-morning-combo.png", tag: "Creamy Day" },
+        { day: "Friday", bowl: "Yogurt Granola Bowl", desc: "Thick curd, crunchy granola and fruit with a little honey.", emoji: "🥣🍯🍓", drinkDesc: "Roasted chana sattu with lemon and mint. Pure protein power.", drinkEmoji: "💪🍋🌿", juice: "Sattu Power", img: "/images/fresh-fruit-bowl.png", tag: "Crunch Day" },
+        { day: "Saturday", bowl: "Assam Black Rice Pudding", desc: "Assam black rice cooked in coconut milk with jaggery and elaichi. Our weekend special.", emoji: "🍚🥥", drinkDesc: "Orange and carrot. Bright, sweet and full of vitamin C.", drinkEmoji: "🍊🥕", juice: "Orange Carrot", img: "/images/power-morning-combo.png", tag: "Weekend Special" },
       ].map((item, i) => {
         const isToday = new Date().getDay() === i + 1;
         return (
-          <motion.div key={item.day} whileHover={{ y: -8 }} transition={{ duration: 0.25 }} className={isToday ? "relative overflow-hidden rounded-[28px] bg-white p-6 shadow-2xl ring-4 ring-yellow-300" : "relative overflow-hidden rounded-[28px] bg-white/95 p-6 shadow-lg"}>
+          <motion.div key={item.day} onClick={() => setSelectedDay(item)} whileHover={{ y: -8 }} transition={{ duration: 0.25 }} className={isToday ? "relative cursor-pointer overflow-hidden rounded-[28px] bg-white p-6 shadow-2xl ring-4 ring-yellow-300" : "relative cursor-pointer overflow-hidden rounded-[28px] bg-white/95 p-6 shadow-lg"}>
             {isToday && <span className="absolute right-4 top-4 rounded-full bg-yellow-400 px-3 py-1 text-xs font-bold text-gray-900">TODAY</span>}
             <div className="flex items-center gap-4">
               <Image src={item.img} alt={item.bowl} width={160} height={160} className="h-20 w-20 rounded-2xl bg-green-50 object-contain p-1" />
@@ -300,6 +319,7 @@ export default function Home() {
             </div>
             <p className="mt-5 text-lg font-bold leading-snug text-gray-900">{item.bowl}</p>
             <p className="mt-1 font-medium text-gray-500">+ {item.juice}</p>
+            <p className="mt-3 text-sm font-semibold text-green-700">Tap to see what&apos;s inside →</p>
           </motion.div>
         );
       })}
@@ -310,63 +330,28 @@ export default function Home() {
     </div>
   </div>
 </section>
-      {/* Premium Menu */}
-<section
-  id="menu"
-  className="mx-auto max-w-7xl px-5 py-14 md:px-6 md:py-24"
->
-  <div className="text-center">
-    <span className="rounded-full bg-green-100 px-5 py-2 text-sm font-medium text-green-700">
-      Fresh Menu 🌿
-    </span>
 
-    <h2 className="mt-5 text-4xl font-bold text-gray-900 md:text-5xl">
-      Healthy Choices For Your Morning
-    </h2>
-
-    <p className="mx-auto mt-4 max-w-2xl text-gray-500">
-      A different bowl and juice every day. No refined sugar.
-    </p>
-  </div>
-
-  <div className="mt-10 grid grid-cols-2 gap-4 md:mt-16 md:gap-6 lg:grid-cols-4">
-    {products.map((item, i) => (
-      <motion.div
-        key={i}
-        whileHover={{ y: -12 }}
-        transition={{ duration: 0.3 }}
-        className="group overflow-hidden rounded-[32px] border border-gray-100 bg-white shadow-sm hover:shadow-2xl transition-all"
-      >
-        <div className="overflow-hidden bg-gradient-to-b from-green-50 to-white p-5">
-          <Image
-            src={item.image}
-            alt={item.name}
-            width={500}
-            height={500}
-            className="mx-auto h-[120px] md:h-[260px] w-auto object-contain transition-transform duration-500 group-hover:scale-110"
-          />
+{selectedDay && (
+  <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-4 sm:items-center" onClick={() => setSelectedDay(null)}>
+    <div className="w-full max-w-md rounded-[28px] bg-white p-7 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+      <div className="flex items-start justify-between">
+        <div>
+          <p className="text-sm font-bold uppercase tracking-wide text-green-700">{selectedDay.day}</p>
+          <h3 className="mt-1 text-2xl font-bold text-gray-900">{selectedDay.bowl}</h3>
         </div>
-
-        <div className="p-4 text-center md:p-6">
-          <h3 className="text-base font-semibold text-gray-900 md:text-2xl">
-            {item.name}
-          </h3>
-
-          <p className="mt-2 text-sm text-gray-500">
-            {item.desc}
-          </p>
-          <span className="mt-3 inline-block rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-700">{item.badge}</span>
-
-          <div className="mt-5 flex items-center justify-center">
-            <span className="rounded-full bg-green-700 px-5 py-2 text-lg font-semibold text-white">
-              {item.price}
-            </span>
-          </div>
-        </div>
-      </motion.div>
-    ))}
+        <button onClick={() => setSelectedDay(null)} className="rounded-full bg-gray-100 px-3 py-1 text-lg font-bold text-gray-600">×</button>
+      </div>
+      <p className="mt-4 text-3xl">{selectedDay.emoji}</p>
+      <p className="mt-2 text-gray-600">{selectedDay.desc}</p>
+      <div className="mt-5 rounded-[20px] bg-green-50 p-5">
+        <p className="font-bold text-gray-900">+ {selectedDay.juice} <span className="ml-1">{selectedDay.drinkEmoji}</span></p>
+        <p className="mt-1 text-gray-600">{selectedDay.drinkDesc}</p>
+      </div>
+      <p className="mt-5 text-center text-sm font-medium text-gray-500">300g bowl + 200ml drink · Delivered 7–9 AM</p>
+    </div>
   </div>
-</section>
+)}
+
 {/* How Fresh 9 Works */}
 <section className="bg-[#F9FFF9] px-5 py-14 md:px-6 md:py-24">
   <div className="mx-auto max-w-7xl text-center">
@@ -569,7 +554,7 @@ export default function Home() {
       </motion.div>
     </div>
     <div className="mx-auto mt-10 max-w-3xl rounded-[28px] bg-green-50 p-6 text-gray-700">
-      <p><strong>First time?</strong> Try one day for ₹99 — delivery included, pay only after delivery. One trial per person.</p>
+      <p><strong>First time?</strong> Try one day for ₹99 — you get that day's full menu, exactly what subscribers get: 300g bowl + 200ml juice, delivery included. Pay only after delivery. One trial per person.</p>
       <p className="mt-2"><strong>Want extra protein?</strong> Add Boiled Eggs (2) for ₹49/day or Sattu Power for ₹39/day on WhatsApp.</p>
     </div>
   </div>
