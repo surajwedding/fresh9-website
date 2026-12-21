@@ -10,30 +10,14 @@ import {
 } from "lucide-react";
 
 const products = [
-  {
-    name: "Green Detox",
-    price: "₹89",
-    desc: "Cucumber + Mint + Lemon",
-    image: "/images/green-detox.png",
-  },
-  {
-    name: "Morning Energy",
-    price: "₹99",
-    desc: "Orange + Carrot + Honey",
-    image: "/images/morning-energy.png",
-  },
-  {
-    name: "Fresh Fruit Bowl",
-    price: "₹119",
-    desc: "350g Fresh Seasonal Fruits",
-    image: "/images/fresh-fruit-bowl.png",
-  },
-  {
-    name: "Overnight Oats",
-    price: "₹119",
-    desc: "300g Healthy Breakfast Bowl",
-    image: "/images/overnight-oats.png",
-  },
+  { name: "Seasonal Fruit Bowl", price: "₹129", desc: "300g fresh seasonal fruits, seeds on top", badge: "Fresh & Light", image: "/images/fresh-fruit-bowl.png" },
+  { name: "Banana Peanut Overnight Oats", price: "₹129", desc: "Oats, banana, peanut butter — filling & tasty", badge: "Pet-Bhara", image: "/images/overnight-oats.png" },
+  { name: "Sprout Chaat Bowl", price: "₹99", desc: "Moong-chana sprouts, cucumber, chaat masala, lemon", badge: "Protein", image: "/images/fresh-start-combo.png" },
+  { name: "Assam Black Rice Pudding", price: "₹129", desc: "Black rice, coconut milk, jaggery — weekend special", badge: "Signature", image: "/images/power-morning-combo.png" },
+  { name: "Green Glow", price: "₹79", desc: "Cucumber + Mint + Kaji Nemu", badge: "Fresh", image: "/images/green-detox.png" },
+  { name: "ABC Glow", price: "₹99", desc: "Apple + Beetroot + Carrot juice", badge: "Glow", image: "/images/morning-energy.png" },
+  { name: "Masala Chaas", price: "₹59", desc: "Curd, mint, roasted jeera — cool & light", badge: "Light", image: "/images/lemon-honey-water.png" },
+  { name: "Sattu Power", price: "₹69", desc: "Sattu protein drink with lemon & mint", badge: "Protein", image: "/images/green-detox.png" },
 ];
 
 export default function Home() {
@@ -212,13 +196,14 @@ useEffect(() => {
       Start Your Morning 🌿
     </a>
 
-    {/* My Account */}
+    {/* My Account hidden until real login is ready (demo OTP page).
     <a
       href="/login"
       className="hidden shrink-0 rounded-full border border-green-700 px-3 py-2 text-xs font-medium text-green-700 transition hover:bg-green-50 md:block md:px-5 md:py-3 md:text-sm"
     >
       My Account
     </a>
+    */}
 
     {/* Mobile Menu Placeholder */}
     
@@ -521,6 +506,53 @@ useEffect(() => {
     </div>
   </div>
 </section>
+
+{/* Simple Plans — customer chooses a goal, not items */}
+<section id="plans" className="mx-auto max-w-7xl px-6 py-24">
+  <div className="text-center">
+    <span className="rounded-full bg-green-100 px-5 py-2 text-sm font-medium text-green-700">Simple Plans 🌿</span>
+    <h2 className="mt-5 text-4xl font-bold text-gray-900 md:text-5xl">Bas Plan Chuno, Menu Hum Decide Karte Hain</h2>
+    <p className="mx-auto mt-4 max-w-2xl text-gray-500">Roz subah 9 baje se pehle healthy bowl + juice aapke ghar. Sochna nahi padega — har din naya menu.</p>
+  </div>
+  <div className="mt-14 grid gap-6 md:grid-cols-3">
+    {[
+      { name: "Light", line: "Halka khana, weight control ke liye", price: "₹99", detail: "Juice + mini bowl", popular: false },
+      { name: "Daily Fresh", line: "Roz ka healthy nashta, bina soche", price: "₹129", detail: "1 bowl + 1 juice", popular: true },
+      { name: "Power", line: "Gym aur protein chahiye", price: "₹159", detail: "Bowl + juice + protein add-on", popular: false },
+    ].map((plan) => (
+      <div key={plan.name} className={plan.popular ? "rounded-[32px] border-2 border-green-700 bg-white p-8 text-center shadow-xl" : "rounded-[32px] border bg-white p-8 text-center shadow-sm"}>
+        {plan.popular && <div className="mb-4 inline-block rounded-full bg-green-700 px-4 py-1 text-sm text-white">Sabse Popular</div>}
+        <h3 className="text-2xl font-bold text-gray-900">{plan.name}</h3>
+        <p className="mt-2 text-gray-500">{plan.line}</p>
+        <div className="mt-5 text-5xl font-bold text-green-700">{plan.price}<span className="text-base text-gray-400">/day</span></div>
+        <p className="mt-3 font-medium text-gray-700">{plan.detail}</p>
+        <a href={`https://wa.me/916002026780?text=${encodeURIComponent(`Hi Fresh 9 🌿 Mujhe ${plan.name} plan (${plan.price}/day) chahiye. Mera area hai: `)}`} target="_blank" className="mt-8 block w-full rounded-full bg-green-700 py-3 text-center text-white transition hover:bg-green-800">WhatsApp par shuru karo</a>
+      </div>
+    ))}
+  </div>
+
+  <h3 className="mt-20 text-center text-3xl font-bold text-gray-900">Is Hafte Kya Milega?</h3>
+  <p className="mt-3 text-center text-gray-500">Daily Fresh plan ka ek hafta — har din alag swaad.</p>
+  <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    {[
+      ["Monday", "Banana Oats Bowl + Green Glow"],
+      ["Tuesday", "Sprout Chaat Bowl + ABC Glow"],
+      ["Wednesday", "Fruit Bowl + Masala Chaas"],
+      ["Thursday", "Chia Pudding + Pineapple Ginger"],
+      ["Friday", "Yogurt Granola Bowl + Sattu Power"],
+      ["Saturday", "Assam Black Rice Pudding + Orange Carrot"],
+    ].map(([day, menu]) => (
+      <div key={day} className="rounded-[24px] bg-[#F4FFF4] p-6">
+        <p className="font-bold text-green-700">{day}</p>
+        <p className="mt-1 text-gray-700">{menu}</p>
+      </div>
+    ))}
+  </div>
+  <p className="mt-6 text-center text-sm text-gray-400">Sunday chhutti — taaki har hafta fresh shuru ho.</p>
+  <div className="mt-10 text-center">
+    <a href={`https://wa.me/916002026780?text=${encodeURIComponent("Hi Fresh 9 🌿 Kal ka trial ₹99 mein book karna hai. Mera area hai: ")}`} target="_blank" className="inline-block rounded-full bg-[#25D366] px-8 py-4 text-lg font-semibold text-white shadow-lg transition hover:scale-105">Kal ka trial sirf ₹99 mein book karo</a>
+  </div>
+</section>
       {/* Premium Menu */}
 <section
   id="menu"
@@ -566,6 +598,7 @@ useEffect(() => {
           <p className="mt-2 text-sm text-gray-500">
             {item.desc}
           </p>
+          <span className="mt-3 inline-block rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-700">{item.badge}</span>
 
           <div className="mt-5 flex items-center justify-center">
             <span className="rounded-full bg-green-700 px-5 py-2 text-lg font-semibold text-white">
@@ -964,7 +997,7 @@ useEffect(() => {
         </h3>
 
         <div className="mt-5 text-5xl font-bold text-green-700">
-          ₹699
+          ₹749
         </div>
 
         <p className="mt-3 text-gray-500">
@@ -972,7 +1005,7 @@ useEffect(() => {
         </p>
 
         <p className="mt-1 font-medium text-green-700">
-          Just ₹117 per breakfast
+          Just ₹125 per breakfast
         </p>
 
         <p className="text-sm text-gray-400">
@@ -1002,7 +1035,7 @@ useEffect(() => {
         </h3>
 
         <div className="mt-5 text-5xl font-bold text-green-700">
-          ₹1499
+          ₹1749
         </div>
 
         <p className="mt-3 text-gray-500">
@@ -1010,7 +1043,7 @@ useEffect(() => {
         </p>
 
         <p className="mt-1 font-medium text-green-700">
-          Just ₹115 per breakfast
+          Just ₹135 per breakfast
         </p>
 
         <p className="text-sm text-gray-400">
@@ -1036,7 +1069,7 @@ useEffect(() => {
         </h3>
 
         <div className="mt-5 text-5xl font-bold text-green-700">
-          ₹2699
+          ₹3349
         </div>
 
         <p className="mt-3 text-gray-500">
@@ -1044,7 +1077,7 @@ useEffect(() => {
         </p>
 
         <p className="mt-1 font-medium text-green-700">
-          Just ₹104 per breakfast
+          Just ₹129 per breakfast
         </p>
 
         <p className="text-sm text-gray-400">
