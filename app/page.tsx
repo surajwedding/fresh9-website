@@ -243,8 +243,15 @@ export default function Home() {
 
 
 <div className="mx-auto max-w-4xl px-5 pt-6 md:px-6">
-  <div className="rounded-full bg-amber-100 px-5 py-3 text-center text-sm font-semibold text-amber-900 md:text-base">
-    ⏰ Order by 8 PM tonight — {String(Math.floor(secsLeft / 3600)).padStart(2, "0")}:{String(Math.floor((secsLeft % 3600) / 60)).padStart(2, "0")}:{String(secsLeft % 60).padStart(2, "0")} left · Delivery: {dateLabel}, 7–9 AM
+  <div className="rounded-[28px] bg-amber-100 px-5 py-4 text-center shadow-sm">
+    <p className="text-base font-bold text-amber-900 md:text-lg">⏰ Order by 8 PM tonight</p>
+    <p className="mt-2">
+      <span className="inline-block animate-pulse rounded-full bg-red-600 px-5 py-1.5 font-mono text-2xl font-extrabold tracking-widest text-white shadow-lg md:text-3xl">
+        {String(Math.floor(secsLeft / 3600)).padStart(2, "0")}:{String(Math.floor((secsLeft % 3600) / 60)).padStart(2, "0")}:{String(secsLeft % 60).padStart(2, "0")}
+      </span>
+      <span className="ml-2 font-bold text-red-700">left</span>
+    </p>
+    <p className="mt-2 text-sm font-semibold text-amber-900 md:text-base">Delivery: {dateLabel}, 7–9 AM</p>
   </div>
 </div>
 
