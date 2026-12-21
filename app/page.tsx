@@ -231,26 +231,44 @@ export default function Home() {
     ))}
   </div>
 
-  <h3 className="mt-20 text-center text-3xl font-bold text-gray-900">This Week's Menu</h3>
-  <p className="mt-3 text-center text-gray-500">One week on the Daily Fresh plan — a different taste every day.</p>
-  <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-    {[
-      ["Monday", "Banana Oats Bowl + Green Glow"],
-      ["Tuesday", "Sprout Chaat Bowl + ABC Glow"],
-      ["Wednesday", "Fruit Bowl + Masala Chaas"],
-      ["Thursday", "Chia Pudding + Pineapple Ginger"],
-      ["Friday", "Yogurt Granola Bowl + Sattu Power"],
-      ["Saturday", "Assam Black Rice Pudding + Orange Carrot"],
-    ].map(([day, menu]) => (
-      <div key={day} className="rounded-[24px] bg-[#F4FFF4] p-6">
-        <p className="font-bold text-green-700">{day}</p>
-        <p className="mt-1 text-gray-700">{menu}</p>
-      </div>
-    ))}
-  </div>
-  <p className="mt-6 text-center text-sm text-gray-400">Sundays off, so every week starts fresh.</p>
-  <div className="mt-10 text-center">
-    <a href={`https://wa.me/916002026780?text=${encodeURIComponent("Hi Fresh 9 🌿 I want to book tomorrow's trial for ₹99. My area is: ")}`} target="_blank" className="inline-block rounded-full bg-[#25D366] px-8 py-4 text-lg font-semibold text-white shadow-lg transition hover:scale-105">Book tomorrow's trial for just ₹99</a>
+  <div className="relative mt-24 overflow-hidden rounded-[40px] bg-gradient-to-br from-green-800 via-green-700 to-lime-600 px-6 py-14 shadow-2xl md:px-12">
+    <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/10" />
+    <div className="pointer-events-none absolute -bottom-20 -left-10 h-64 w-64 rounded-full bg-lime-300/20" />
+    <div className="relative text-center">
+      <span className="rounded-full bg-white/20 px-5 py-2 text-sm font-semibold text-white">Daily Fresh Plan · ₹129/day</span>
+      <h3 className="mt-5 text-4xl font-bold text-white md:text-5xl">This Week&apos;s Menu</h3>
+      <p className="mx-auto mt-3 max-w-xl text-green-50">A different bowl and juice every morning. No repeats, no thinking — just open the door before 9 AM.</p>
+    </div>
+    <div className="relative mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {[
+        { day: "Monday", bowl: "Banana Peanut Overnight Oats", juice: "Green Glow", img: "/images/overnight-oats.png", tag: "Filling Start" },
+        { day: "Tuesday", bowl: "Sprout Chaat Bowl", juice: "ABC Glow", img: "/images/fresh-start-combo.png", tag: "Protein Day" },
+        { day: "Wednesday", bowl: "Seasonal Fruit Bowl", juice: "Masala Chaas", img: "/images/fresh-fruit-bowl.png", tag: "Light & Fresh" },
+        { day: "Thursday", bowl: "Chia Pudding Bowl", juice: "Pineapple Ginger", img: "/images/power-morning-combo.png", tag: "Creamy Day" },
+        { day: "Friday", bowl: "Yogurt Granola Bowl", juice: "Sattu Power", img: "/images/fresh-fruit-bowl.png", tag: "Crunch Day" },
+        { day: "Saturday", bowl: "Assam Black Rice Pudding", juice: "Orange Carrot", img: "/images/power-morning-combo.png", tag: "Weekend Special" },
+      ].map((item, i) => {
+        const isToday = new Date().getDay() === i + 1;
+        return (
+          <motion.div key={item.day} whileHover={{ y: -8 }} transition={{ duration: 0.25 }} className={isToday ? "relative overflow-hidden rounded-[28px] bg-white p-6 shadow-2xl ring-4 ring-yellow-300" : "relative overflow-hidden rounded-[28px] bg-white/95 p-6 shadow-lg"}>
+            {isToday && <span className="absolute right-4 top-4 rounded-full bg-yellow-400 px-3 py-1 text-xs font-bold text-gray-900">TODAY</span>}
+            <div className="flex items-center gap-4">
+              <Image src={item.img} alt={item.bowl} width={160} height={160} className="h-20 w-20 rounded-2xl bg-green-50 object-contain p-1" />
+              <div>
+                <p className="text-sm font-bold uppercase tracking-wide text-green-700">{item.day}</p>
+                <span className="mt-1 inline-block rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">{item.tag}</span>
+              </div>
+            </div>
+            <p className="mt-5 text-lg font-bold leading-snug text-gray-900">{item.bowl}</p>
+            <p className="mt-1 font-medium text-gray-500">+ {item.juice}</p>
+          </motion.div>
+        );
+      })}
+    </div>
+    <p className="relative mt-10 text-center font-medium text-green-50">Sundays off, so every week starts fresh. Menu rotates every week.</p>
+    <div className="relative mt-8 text-center">
+      <a href={`https://wa.me/916002026780?text=${encodeURIComponent("Hi Fresh 9 🌿 I want to book tomorrow's trial for ₹99. My area is: ")}`} target="_blank" className="inline-block rounded-full bg-white px-8 py-4 text-lg font-bold text-green-800 shadow-xl transition hover:scale-105">Book tomorrow&apos;s trial for just ₹99</a>
+    </div>
   </div>
 </section>
       {/* Premium Menu */}
