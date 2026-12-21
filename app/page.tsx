@@ -31,7 +31,8 @@ export default function Home() {
   if (deliveryDate.getDay() === 0) deliveryDate.setDate(deliveryDate.getDate() + 1);
   const launchDate = new Date("2027-03-01T00:00:00");
   const showDate = deliveryDate < launchDate ? launchDate : deliveryDate;
-  const dateLabel = showDate.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" });
+  const dayLabel = showDate.toLocaleDateString("en-IN", { weekday: "long" });
+  const dateOnly = showDate.toLocaleDateString("en-IN", { day: "numeric", month: "long" });
   const [selectedDay, setSelectedDay] = useState<any>(null);
   const [coords, setCoords] = useState("");
   const [areaStatus, setAreaStatus] = useState<"idle" | "checking" | "inside" | "outside" | "denied">("idle");
@@ -251,7 +252,11 @@ export default function Home() {
       </span>
       <span className="ml-2 font-bold text-red-700">left</span>
     </p>
-    <p className="mt-2 text-sm font-semibold text-amber-900 md:text-base">Delivery: {dateLabel}, 7–9 AM</p>
+    <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-sm font-semibold text-amber-900 md:text-base">
+      <span className="rounded-full bg-white px-4 py-1.5 shadow-sm">🚚 Day: <strong>{dayLabel}</strong></span>
+      <span className="rounded-full bg-white px-4 py-1.5 shadow-sm">📅 Date: <strong>{dateOnly}</strong></span>
+      <span className="rounded-full bg-white px-4 py-1.5 shadow-sm">🕖 Time: <strong>7–9 AM</strong></span>
+    </div>
   </div>
 </div>
 
