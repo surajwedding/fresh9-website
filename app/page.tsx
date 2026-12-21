@@ -1,4 +1,5 @@
 "use client";
+import { useState } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { FaInstagram } from "react-icons/fa";
@@ -20,6 +21,26 @@ const products = [
 ];
 
 export default function Home() {
+  const [coords, setCoords] = useState("");
+  const [areaStatus, setAreaStatus] = useState<"idle" | "checking" | "inside" | "outside" | "denied">("idle");
+  const checkLocation = () => {
+    if (!navigator.geolocation) { setAreaStatus("denied"); return; }
+    setAreaStatus("checking");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const R = 6371;
+        const dLat = ((pos.coords.latitude - 26.15474) * Math.PI) / 180;
+        const dLon = ((pos.coords.longitude - 91.78322) * Math.PI) / 180;
+        const a = Math.sin(dLat / 2) ** 2 + Math.cos((26.15474 * Math.PI) / 180) * Math.cos((pos.coords.latitude * Math.PI) / 180) * Math.sin(dLon / 2) ** 2;
+        const km = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        setCoords(`${pos.coords.latitude},${pos.coords.longitude}`);
+        setAreaStatus(km <= 5 ? "inside" : "outside");
+      },
+      () => setAreaStatus("denied"),
+      { timeout: 10000 }
+    );
+  };
+
   return (
     <main className="bg-gradient-to-b from-[#F4FFF4] to-white min-h-screen">
       
@@ -146,7 +167,7 @@ export default function Home() {
     >
       <Leaf className="h-5 w-5 text-green-700" />
       <span className="font-medium text-green-700">
-        Launching Soon in Guwahati
+        Launching 1 March 2027 in Guwahati
       </span>
     </motion.div>
 
@@ -207,31 +228,49 @@ export default function Home() {
     </motion.div>
   </div>
 </section>
-{/* Simple Plans — customer chooses a goal, not items */}
-<section id="plans" className="mx-auto max-w-7xl px-5 py-14 md:px-6 md:py-24">
-  <div className="text-center">
-    <span className="rounded-full bg-green-100 px-5 py-2 text-sm font-medium text-green-700">Simple Plans 🌿</span>
-    <h2 className="mt-5 text-4xl font-bold text-gray-900 md:text-5xl">Pick a Plan. We Decide the Menu.</h2>
-    <p className="mx-auto mt-4 max-w-2xl text-gray-500">A healthy bowl and juice at your door before 9 AM, six days a week. A new menu every day — nothing to think about.</p>
-  </div>
-  <div className="mt-14 grid gap-6 md:grid-cols-3">
-    {[
-      { name: "Light", line: "Light eating, for weight control", price: "₹99", detail: "Juice + mini bowl", popular: false },
-      { name: "Daily Fresh", line: "Your daily healthy breakfast, zero thinking", price: "₹129", detail: "1 bowl + 1 juice", popular: true },
-      { name: "Power", line: "For gym days and extra protein", price: "₹159", detail: "Bowl + juice + protein add-on", popular: false },
-    ].map((plan) => (
-      <div key={plan.name} className={plan.popular ? "rounded-[32px] border-2 border-green-700 bg-white p-8 text-center shadow-xl" : "rounded-[32px] border bg-white p-8 text-center shadow-sm"}>
-        {plan.popular && <div className="mb-4 inline-block rounded-full bg-green-700 px-4 py-1 text-sm text-white">Most Popular</div>}
-        <h3 className="text-2xl font-bold text-gray-900">{plan.name}</h3>
-        <p className="mt-2 text-gray-500">{plan.line}</p>
-        <div className="mt-5 text-5xl font-bold text-green-700">{plan.price}<span className="text-base text-gray-400">/day</span></div>
-        <p className="mt-3 font-medium text-gray-700">{plan.detail}</p>
-        <a href={`https://wa.me/916002026780?text=${encodeURIComponent(`Hi Fresh 9 🌿 I want the ${plan.name} plan (${plan.price}/day). My area is: `)}`} target="_blank" className="mt-8 block w-full rounded-full bg-green-700 py-3 text-center text-white transition hover:bg-green-800">Start on WhatsApp</a>
-      </div>
-    ))}
-  </div>
 
-  <div className="relative mt-24 overflow-hidden rounded-[40px] bg-gradient-to-br from-green-800 via-green-700 to-lime-600 px-6 py-14 shadow-2xl md:px-12">
+{/* Delivery area checker */}
+<section className="mx-auto max-w-4xl px-5 pt-4 md:px-6">
+  <div className="rounded-[32px] border border-green-100 bg-white p-7 text-center shadow-xl md:p-10">
+    <h2 className="text-2xl font-bold text-gray-900 md:text-3xl">Do We Deliver to Your Home?</h2>
+    <p className="mx-auto mt-2 max-w-xl text-gray-500">We launch on 1 March 2027 within 5 km of Ganeshguri — Hatigaon, Ganeshguri, Rukminigaon, Beltola, Dispur and Christian Basti.</p>
+    {areaStatus === "idle" && (
+      <button onClick={checkLocation} className="mt-6 rounded-full bg-green-700 px-8 py-3.5 font-semibold text-white shadow-lg transition hover:scale-105 hover:bg-green-800">Check My Location</button>
+    )}
+    {areaStatus === "checking" && <p className="mt-6 font-medium text-green-700">Checking your location…</p>}
+    {areaStatus === "inside" && (
+      <div className="mt-6 rounded-[24px] bg-green-50 p-6">
+        <p className="text-xl font-bold text-green-800">Great news — we will deliver to you!</p>
+        <p className="mt-1 text-gray-600">Your home is inside our launch area. Join the trial list and we will message you before launch.</p>
+        <a href={`https://wa.me/916002026780?text=${encodeURIComponent(`Hi Fresh 9 🌿 My home is inside your launch area. Please add me to the trial list. My name is: . My location: https://maps.google.com/?q=${coords}`)}`} target="_blank" className="mt-4 inline-block rounded-full bg-[#25D366] px-7 py-3 font-bold text-white">Join the Trial List</a>
+      </div>
+    )}
+    {areaStatus === "outside" && (
+      <div className="mt-6 rounded-[24px] bg-amber-50 p-6">
+        <p className="text-xl font-bold text-gray-900">Almost there — coming to your area soon!</p>
+        <p className="mt-1 text-gray-600">We are starting near Ganeshguri and expanding step by step. Join the waitlist and you will be first to know when we reach you.</p>
+        <a href={`https://wa.me/916002026780?text=${encodeURIComponent(`Hi Fresh 9 🌿 Please add me to the waitlist. My name is: . My location: https://maps.google.com/?q=${coords}`)}`} target="_blank" className="mt-4 inline-block rounded-full bg-green-700 px-7 py-3 font-bold text-white">Join the Waitlist</a>
+      </div>
+    )}
+    {areaStatus === "denied" && (
+      <div className="mt-6 rounded-[24px] bg-gray-50 p-6">
+        <p className="font-bold text-gray-900">No problem — just tell us your area on WhatsApp.</p>
+        <a href={`https://wa.me/916002026780?text=${encodeURIComponent("Hi Fresh 9 🌿 Do you deliver to my area? My area is: ")}`} target="_blank" className="mt-4 inline-block rounded-full bg-[#25D366] px-7 py-3 font-bold text-white">Ask on WhatsApp</a>
+      </div>
+    )}
+    <p className="mt-4 text-xs text-gray-400">Your location is used only to check delivery distance. It is shared only if you send the WhatsApp message.</p>
+  </div>
+</section>
+
+{/* One simple plan + weekly menu */}
+<section id="plans" className="mx-auto max-w-7xl px-5 py-14 md:px-6 md:py-20">
+  <div className="text-center">
+    <span className="rounded-full bg-green-100 px-5 py-2 text-sm font-medium text-green-700">One Simple Plan 🌿</span>
+    <h2 className="mt-5 text-4xl font-bold text-gray-900 md:text-5xl">Daily Fresh. Zero Thinking.</h2>
+    <p className="mx-auto mt-4 max-w-2xl text-gray-500">Every morning: one 300g healthy bowl + one 200ml fresh juice, delivered between 7–9 AM. Delivery included, no extra charge. You only choose how many days.</p>
+    <p className="mt-3 font-semibold text-green-700">Launching 1 March 2027 · First 100 founding members</p>
+  </div>
+<div className="relative mt-14 overflow-hidden rounded-[40px] bg-gradient-to-br from-green-800 via-green-700 to-lime-600 px-6 py-14 shadow-2xl md:px-12">
     <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/10" />
     <div className="pointer-events-none absolute -bottom-20 -left-10 h-64 w-64 rounded-full bg-lime-300/20" />
     <div className="relative text-center">
@@ -267,7 +306,7 @@ export default function Home() {
     </div>
     <p className="relative mt-10 text-center font-medium text-green-50">Sundays off, so every week starts fresh. Menu rotates every week.</p>
     <div className="relative mt-8 text-center">
-      <a href={`https://wa.me/916002026780?text=${encodeURIComponent("Hi Fresh 9 🌿 I want to book tomorrow's trial for ₹99. My area is: ")}`} target="_blank" className="inline-block rounded-full bg-white px-8 py-4 text-lg font-bold text-green-800 shadow-xl transition hover:scale-105">Book tomorrow&apos;s trial for just ₹99</a>
+      <a href={`https://wa.me/916002026780?text=${encodeURIComponent("Hi Fresh 9 🌿 I want to join the ₹99 trial list for the 1 March launch. My name and area: ")}`} target="_blank" className="inline-block rounded-full bg-white px-8 py-4 text-lg font-bold text-green-800 shadow-xl transition hover:scale-105">Join the ₹99 Trial List</a>
     </div>
   </div>
 </section>
@@ -286,7 +325,7 @@ export default function Home() {
     </h2>
 
     <p className="mx-auto mt-4 max-w-2xl text-gray-500">
-      Freshly prepared every morning & delivered before 9 AM.
+      A different bowl and juice every day. No refined sugar.
     </p>
   </div>
 
@@ -341,7 +380,7 @@ export default function Home() {
     </h2>
 
     <p className="mx-auto mt-4 max-w-2xl text-gray-500">
-      Fresh breakfasts delivered before 9 AM in just 3 simple steps.
+      Healthy mornings in 3 simple steps.
     </p>
 
     <div className="mt-16 grid gap-8 md:grid-cols-3">
@@ -356,11 +395,11 @@ export default function Home() {
         </div>
 
         <h3 className="mt-6 text-2xl font-semibold text-gray-900">
-          Choose Your Breakfast
+          Join on WhatsApp
         </h3>
 
         <p className="mt-3 text-gray-500">
-          Pick from healthy drinks, bowls or subscription plans.
+          Check your location above, then join the trial list or choose your plan on WhatsApp.
         </p>
       </motion.div>
 
@@ -378,7 +417,7 @@ export default function Home() {
         </h3>
 
         <p className="mt-3 text-gray-500">
-          We prepare everything fresh in the morning for quality & freshness.
+          Juices are made fresh in the morning. Oats, chia and black rice are prepared the night before.
         </p>
       </motion.div>
 
@@ -392,11 +431,11 @@ export default function Home() {
         </div>
 
         <h3 className="mt-6 text-2xl font-semibold text-gray-900">
-          Delivered Before 9 AM
+          Delivered 7–9 AM
         </h3>
 
         <p className="mt-3 text-gray-500">
-          Fresh breakfast delivered to your doorstep before your day starts.
+          Your bowl and juice reach your door between 7 and 9 AM, Monday to Saturday.
         </p>
       </motion.div>
 
@@ -410,7 +449,7 @@ export default function Home() {
   <div className="mx-auto max-w-7xl text-center">
     
     <span className="rounded-full bg-green-100 px-5 py-2 text-sm font-medium text-green-700">
-      Daily Fresh Subscription 🌿
+      One Simple Plan 🌿
     </span>
 
     <h2 className="mt-5 text-4xl font-bold text-gray-900 md:text-5xl">
@@ -418,7 +457,7 @@ export default function Home() {
     </h2>
 
     <p className="mx-auto mt-4 max-w-2xl text-gray-500">
-      Daily Fresh plan (1 bowl + 1 juice) delivered before 9 AM, 6 days a week. Sundays off.
+      300g bowl + 200ml juice, delivered 7–9 AM, Monday to Saturday. Delivery included. Pay in advance by UPI.
     </p>
 
     <div className="mt-16 grid gap-8 md:grid-cols-3">
@@ -429,7 +468,7 @@ export default function Home() {
         className="rounded-[32px] border bg-white p-8 shadow-sm hover:shadow-2xl transition"
       >
         <h3 className="text-2xl font-bold text-gray-900">
-          7 Day Trial
+          7 Day Starter
         </h3>
 
         <div className="mt-5 text-5xl font-bold text-green-700">
@@ -529,6 +568,10 @@ export default function Home() {
 </a>
       </motion.div>
     </div>
+    <div className="mx-auto mt-10 max-w-3xl rounded-[28px] bg-green-50 p-6 text-gray-700">
+      <p><strong>First time?</strong> Try one day for ₹99 — delivery included, pay only after delivery. One trial per person.</p>
+      <p className="mt-2"><strong>Want extra protein?</strong> Add Boiled Eggs (2) for ₹49/day or Sattu Power for ₹39/day on WhatsApp.</p>
+    </div>
   </div>
 </section>
 
@@ -553,59 +596,23 @@ export default function Home() {
     </p>
 
     <div className="mt-14 space-y-5 text-left">
-
-      <details className="group rounded-[28px] border border-gray-200 bg-[#F9FFF9] p-6 shadow-sm transition">
-        <summary className="flex cursor-pointer list-none items-center justify-between text-lg font-semibold text-gray-900">
-          Do you deliver every day?
-          <span className="transition group-open:rotate-180">
-            ▼
-          </span>
-        </summary>
-
-        <p className="mt-4 text-gray-500">
-          We deliver 6 days a week. Sunday remains off to maintain freshness & quality.
-        </p>
-      </details>
-
-      <details className="group rounded-[28px] border border-gray-200 bg-[#F9FFF9] p-6 shadow-sm transition">
-        <summary className="flex cursor-pointer list-none items-center justify-between text-lg font-semibold text-gray-900">
-          What time will I receive my order?
-          <span className="transition group-open:rotate-180">
-            ▼
-          </span>
-        </summary>
-
-        <p className="mt-4 text-gray-500">
-          All deliveries are completed before 9 AM so your morning starts fresh.
-        </p>
-      </details>
-
-      <details className="group rounded-[28px] border border-gray-200 bg-[#F9FFF9] p-6 shadow-sm transition">
-        <summary className="flex cursor-pointer list-none items-center justify-between text-lg font-semibold text-gray-900">
-          Do you use refined sugar?
-          <span className="transition group-open:rotate-180">
-            ▼
-          </span>
-        </summary>
-
-        <p className="mt-4 text-gray-500">
-          No. Fresh 9 focuses on healthier ingredients with no refined sugar.
-        </p>
-      </details>
-
-      <details className="group rounded-[28px] border border-gray-200 bg-[#F9FFF9] p-6 shadow-sm transition">
-        <summary className="flex cursor-pointer list-none items-center justify-between text-lg font-semibold text-gray-900">
-          Can I order without subscription?
-          <span className="transition group-open:rotate-180">
-            ▼
-          </span>
-        </summary>
-
-        <p className="mt-4 text-gray-500">
-          Yes. Single orders are available with a minimum order value.
-        </p>
-      </details>
-
+      {[
+        ["When do you launch, and where do you deliver?", "We launch on 1 March 2027 within 5 km of Ganeshguri — Hatigaon, Ganeshguri, Rukminigaon, Beltola, Dispur and Christian Basti. Use the location checker above to confirm your home."],
+        ["What will I get every day?", "One 300g healthy bowl and one 200ml fresh juice or drink. The menu changes daily, Monday to Saturday. Sundays are off."],
+        ["What time will my breakfast arrive?", "Between 7 and 9 AM."],
+        ["Is delivery charged extra?", "No. Delivery is included in the trial and plan prices."],
+        ["How do I pay?", "For the ₹99 trial, pay only after delivery by UPI or cash. Subscription plans are paid in advance by UPI."],
+        ["Can I pause my plan?", "Yes, anytime. Tell us on WhatsApp by 8 PM and the next delivery moves forward — your money is not wasted. New orders also close at 8 PM for the next morning."],
+        ["What if I want to stop midway?", "You can pause and use your remaining deliveries later. If we ever fail to deliver, we refund the remaining deliveries."],
+        ["Can I order for just one day without a plan?", "At launch we offer only the one-day ₹99 trial (once per person) and subscription plans. Single orders are not available yet."],
+        ["Do you use refined sugar?", "No refined sugar. Sweetness comes from fruit, dates, honey or jaggery in small amounts."],
+        ["I have a peanut or milk allergy. What should I do?", "Tell us on WhatsApp before joining. Some bowls contain peanut, milk or curd, and we will tell you honestly if we can adjust."],
+      ].map(([q, a]) => (
+        <details key={q} className="group rounded-[28px] border border-gray-200 bg-[#F9FFF9] p-6 shadow-sm transition">
+          <summary className="flex cursor-pointer list-none items-center justify-between text-lg font-semibold text-gray-900">{q}<span className="transition group-open:rotate-180">▼</span></summary>
+          <p className="mt-4 text-gray-500">{a}</p>
+        </details>
+      ))}
     </div>
   </div>
 </section>
@@ -620,8 +627,8 @@ export default function Home() {
 
 {/* Mobile sticky trial bar */}
 <div className="fixed inset-x-0 bottom-0 z-50 border-t border-green-100 bg-white/95 p-3 shadow-2xl backdrop-blur md:hidden">
-  <a href={`https://wa.me/916002026780?text=${encodeURIComponent("Hi Fresh 9 🌿 I want to book tomorrow's trial for ₹99. My area is: ")}`} target="_blank" className="flex items-center justify-center gap-2 rounded-full bg-[#25D366] py-3.5 text-base font-bold text-white">
-    <FaWhatsapp className="text-xl" /> Book tomorrow&apos;s trial · ₹99
+  <a href={`https://wa.me/916002026780?text=${encodeURIComponent("Hi Fresh 9 🌿 I want to join the ₹99 trial list for the 1 March launch. My name and area: ")}`} target="_blank" className="flex items-center justify-center gap-2 rounded-full bg-[#25D366] py-3.5 text-base font-bold text-white">
+    <FaWhatsapp className="text-xl" /> Join the ₹99 Trial List
   </a>
 </div>
 {/* Footer */}
@@ -687,12 +694,12 @@ height={70}
 </a>
 
         <a
-  href="https://instagram.com/fresh9.in"
+  href="https://instagram.com/fresh9.co.in"
   target="_blank"
   className="flex items-center gap-2 hover:text-green-400 transition"
 >
   <FaInstagram className="text-[20px]" />
-  @fresh9.in
+  @fresh9.co.in
 </a>
       </div>
     </div>
