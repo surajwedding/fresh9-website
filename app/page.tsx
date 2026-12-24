@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { FaInstagram } from "react-icons/fa";
 import { FaWhatsapp } from "react-icons/fa";
 import {
@@ -20,7 +20,25 @@ const products = [
   { name: "Sattu Power", price: "₹69", desc: "Sattu protein drink with lemon & mint", badge: "Protein", image: "/images/green-detox.png" },
 ];
 
+const PLANS = [
+  { days: 7, label: "7 Day Starter", price: 749, deliveries: 6, perBreakfast: 125 },
+  { days: 15, label: "15 Day Plan", price: 1559, deliveries: 13, perBreakfast: 120 },
+  { days: 30, label: "30 Day Plan", price: 2990, deliveries: 26, perBreakfast: 115 },
+];
+const GOALS = [
+  { id: "Weight", emoji: "⚖️", tip: "Light mornings for you: Seasonal Fruit Bowl + Masala Chaas (Wednesday) keeps breakfast fresh and light.", highlight: "Wednesday · Light & Fresh" },
+  { id: "Energy", emoji: "⚡", tip: "Filling start for busy days: Banana Peanut Overnight Oats + Green Glow (Monday) keeps you full till lunch.", highlight: "Monday · Filling Start" },
+  { id: "Protein", emoji: "💪", tip: "Protein days for you: Sprout Chaat Bowl (Tuesday) and Sattu Power (Friday) — add boiled eggs for even more.", highlight: "Tuesday · Protein Day" },
+  { id: "Gut health", emoji: "🌿", tip: "Easy on the stomach: Masala Chaas, chia pudding and fresh juices through the week, no refined sugar.", highlight: "Thursday · Creamy Day" },
+];
+const inr = (n: number) => "₹" + n.toLocaleString("en-IN");
+
 export default function Home() {
+  const reduceMotion = useReducedMotion();
+  const [planDays, setPlanDays] = useState(30);
+  const [addEggs, setAddEggs] = useState(false);
+  const [addSattu, setAddSattu] = useState(false);
+  const [goal, setGoal] = useState<string | null>(null);
   const [now, setNow] = useState(new Date());
   useEffect(() => { const t = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(t); }, []);
   const cutoff = new Date(now); cutoff.setHours(20, 0, 0, 0);
@@ -31,6 +49,15 @@ export default function Home() {
   if (deliveryDate.getDay() === 0) deliveryDate.setDate(deliveryDate.getDate() + 1);
   const launchDate = new Date("2027-03-01T00:00:00");
   const showDate = deliveryDate < launchDate ? launchDate : deliveryDate;
+  const isPreLaunch = now < launchDate;
+  const plan = PLANS.find((x) => x.days === planDays) ?? PLANS[2];
+  const addOnPerDay = (addEggs ? 49 : 0) + (addSattu ? 39 : 0);
+  const planTotal = plan.price + addOnPerDay * plan.deliveries;
+  const planSaving = 129 * plan.deliveries - plan.price;
+  const chosenGoal = GOALS.find((g) => g.id === goal);
+  const trialMessage = `Hi Fresh 9 🌿 I want to join the ₹99 trial list for the 1 March launch.${goal ? ` My morning goal: ${goal}.` : ""}`;
+  const trialHref = `https://wa.me/916002026780?text=${encodeURIComponent(trialMessage)}`;
+  const planMessage = `Hi Fresh 9 🌿 I want the ${plan.label} (${inr(plan.price)}, ${plan.deliveries} deliveries)${addEggs ? " + Boiled Eggs (2) ₹49/day" : ""}${addSattu ? " + Sattu Power ₹39/day" : ""}. Total: ${inr(planTotal)}.${goal ? ` My morning goal: ${goal}.` : ""}`;
   const dayLabel = showDate.toLocaleDateString("en-IN", { weekday: "long" });
   const dateOnly = showDate.toLocaleDateString("en-IN", { day: "numeric", month: "long" });
   const [selectedDay, setSelectedDay] = useState<any>(null);
@@ -169,6 +196,15 @@ export default function Home() {
     🌿
   </motion.div>
 
+  {[
+    { e: "🍎", cls: "left-[4%] top-[38%] text-3xl md:text-4xl", d: 5 },
+    { e: "🥝", cls: "right-[5%] top-[52%] text-3xl md:text-4xl", d: 6 },
+    { e: "🍊", cls: "left-[10%] bottom-[14%] text-2xl md:text-3xl", d: 4.5 },
+    { e: "🥭", cls: "right-[10%] top-[22%] text-2xl md:text-3xl", d: 5.5 },
+  ].map((f) => (
+    <motion.div key={f.e} aria-hidden="true" animate={reduceMotion ? undefined : { y: [0, -14, 0], rotate: [0, 6, 0] }} transition={{ repeat: Infinity, duration: f.d, ease: "easeInOut" }} className={`pointer-events-none absolute opacity-30 ${f.cls}`}>{f.e}</motion.div>
+  ))}
+
   <div className="relative z-10 max-w-5xl text-center">
 
     {/* Launch badge */}
@@ -185,18 +221,16 @@ export default function Home() {
     </motion.div>
 
     {/* Heading */}
-    <motion.h1
-      initial={{ opacity: 0, y: 30 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.9 }}
-      className="mt-10 text-4xl font-bold leading-tight text-gray-900 md:text-7xl"
-    >
-      Healthy Mornings, <br />
-      Delivered Before{" "}
-      <span className="bg-gradient-to-r from-green-700 to-lime-500 bg-clip-text text-transparent">
-        9 AM 🌿
-      </span>
-    </motion.h1>
+    <h1 className="mt-10 text-4xl font-bold leading-tight text-gray-900 md:text-7xl">
+      {["Healthy", "Mornings,"].map((w, i) => (
+        <motion.span key={w} initial={{ opacity: 0, y: reduceMotion ? 0 : 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55, delay: i * 0.12 }} className="mr-3 inline-block">{w}</motion.span>
+      ))}
+      <br />
+      {["Delivered", "Before"].map((w, i) => (
+        <motion.span key={w} initial={{ opacity: 0, y: reduceMotion ? 0 : 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55, delay: 0.24 + i * 0.12 }} className="mr-3 inline-block">{w}</motion.span>
+      ))}
+      <motion.span initial={{ opacity: 0, y: reduceMotion ? 0 : 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55, delay: 0.48 }} className="inline-block bg-gradient-to-r from-green-700 to-lime-500 bg-clip-text text-transparent">9 AM 🌿</motion.span>
+    </h1>
 
     {/* Subheading */}
     <motion.p
@@ -215,11 +249,7 @@ export default function Home() {
       transition={{ delay: 0.5, duration: 0.8 }}
       className="mt-10 flex flex-col justify-center gap-4 sm:flex-row"
     >
-      <a
-        href="https://wa.me/916002026780?text=Hi%20Fresh%209%20🌿%20I%20would%20like%20to%20know%20more%20about%20healthy%20breakfast%20plans."
-        target="_blank"
-        className="rounded-full bg-green-700 px-8 py-4 text-lg font-medium text-white shadow-xl transition hover:scale-105 hover:bg-green-800"
-      >
+      <a href={trialHref} target="_blank" className="rounded-full bg-green-700 px-8 py-4 text-lg font-medium text-white shadow-xl transition hover:scale-105 hover:bg-green-800">
         Book ₹99 Trial
       </a>
 
@@ -243,6 +273,15 @@ export default function Home() {
 </section>
 
 
+{isPreLaunch ? (
+<div className="mx-auto max-w-4xl px-5 pt-6 md:px-6">
+  <motion.div initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="rounded-[28px] bg-green-700 px-5 py-6 text-center shadow-lg">
+    <p className="text-lg font-bold text-white md:text-xl">🌿 Launching 1 March 2027 in Guwahati — join the ₹99 trial list today</p>
+    <p className="mt-2 text-sm font-medium text-green-50">First delivery: Monday, 1 March, 7–9 AM · Pay only after delivery</p>
+    <a href={trialHref} target="_blank" className="mt-4 inline-block rounded-full bg-white px-7 py-3 font-bold text-green-800 shadow transition hover:scale-105">Join the ₹99 Trial List</a>
+  </motion.div>
+</div>
+) : (
 <div className="mx-auto max-w-4xl px-5 pt-6 md:px-6">
   <div className="rounded-[28px] bg-amber-100 px-5 py-4 text-center shadow-sm">
     <p className="text-base font-bold text-amber-900 md:text-lg">⏰ Order by 8 PM tonight</p>
@@ -260,12 +299,23 @@ export default function Home() {
     </div>
   </div>
 </div>
+)}
 
 {/* Delivery area checker */}
 <section className="mx-auto max-w-4xl px-5 pt-4 md:px-6">
   <div className="rounded-[32px] border border-green-100 bg-white p-7 text-center shadow-xl md:p-10">
     <h2 className="text-2xl font-bold text-gray-900 md:text-3xl">Do We Deliver to Your Home?</h2>
     <p className="mx-auto mt-2 max-w-xl text-gray-500">We launch on 1 March 2027 within 5 km of Ganeshguri — Hatigaon, Ganeshguri, Rukminigaon, Beltola, Dispur and Christian Basti.</p>
+    <div aria-hidden="true" className="relative mx-auto mt-6 h-28 w-28">
+      <div className="absolute inset-0 rounded-full border-2 border-dashed border-green-300 bg-green-50" />
+      <div className="absolute inset-5 rounded-full border border-green-200 bg-green-100/70" />
+      <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-center">
+        <span className="block text-xl">📍</span>
+        <span className="text-[10px] font-bold text-green-800">5 km</span>
+      </div>
+      <span className="absolute left-1 top-3 text-xs">🏠</span>
+      <span className="absolute bottom-2 right-2 text-xs">🏠</span>
+    </div>
     {areaStatus === "idle" && (
       <button onClick={checkLocation} className="mt-6 rounded-full bg-green-700 px-8 py-3.5 font-semibold text-white shadow-lg transition hover:scale-105 hover:bg-green-800">Check My Location</button>
     )}
@@ -294,6 +344,28 @@ export default function Home() {
   </div>
 </section>
 
+{/* Goal quiz */}
+<section className="mx-auto max-w-4xl px-5 pt-10 md:px-6">
+  <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-60px" }} className="rounded-[32px] border border-green-100 bg-white p-7 text-center shadow-xl md:p-10">
+    <span className="rounded-full bg-green-100 px-5 py-2 text-sm font-medium text-green-700">30-Second Quiz 🌿</span>
+    <h2 className="mt-4 text-2xl font-bold text-gray-900 md:text-3xl">What&apos;s your morning goal?</h2>
+    <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
+      {GOALS.map((g) => (
+        <button key={g.id} onClick={() => setGoal(goal === g.id ? null : g.id)} aria-pressed={goal === g.id} className={goal === g.id ? "rounded-[22px] border-2 border-green-700 bg-green-50 px-3 py-4 font-bold text-green-800 shadow transition hover:scale-[1.03]" : "rounded-[22px] border border-gray-200 bg-white px-3 py-4 font-semibold text-gray-700 transition hover:scale-[1.03] hover:border-green-300"}>
+          <span className="block text-2xl">{g.emoji}</span>{g.id}
+        </button>
+      ))}
+    </div>
+    {chosenGoal && (
+      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-6 rounded-[24px] bg-green-50 p-6">
+        <p className="font-semibold text-gray-800">{chosenGoal.tip}</p>
+        <p className="mt-2 text-sm font-bold uppercase tracking-wide text-green-700">Look for: {chosenGoal.highlight}</p>
+        <a href={trialHref} target="_blank" className="mt-4 inline-block rounded-full bg-[#25D366] px-7 py-3 font-bold text-white transition hover:scale-105">Start with the ₹99 Trial</a>
+      </motion.div>
+    )}
+  </motion.div>
+</section>
+
 {/* One simple plan + weekly menu */}
 <section id="plans" className="mx-auto max-w-7xl px-5 py-14 md:px-6 md:py-20">
   <div className="text-center">
@@ -306,8 +378,8 @@ export default function Home() {
     <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/10" />
     <div className="pointer-events-none absolute -bottom-20 -left-10 h-64 w-64 rounded-full bg-lime-300/20" />
     <div className="relative text-center">
-      <span className="rounded-full bg-white/20 px-5 py-2 text-sm font-semibold text-white">Daily Fresh Plan · ₹129/day</span>
-      <h3 className="mt-5 text-4xl font-bold text-white md:text-5xl">This Week&apos;s Menu</h3>
+      <span className="rounded-full bg-white/20 px-5 py-2 text-sm font-semibold text-white">Daily Fresh Plan · from ₹115 per breakfast</span>
+      <h3 className="mt-5 text-4xl font-bold text-white md:text-5xl">{isPreLaunch ? "Sample Week Menu" : "This Week's Menu"}</h3>
       <p className="mx-auto mt-3 max-w-xl text-green-50">A different bowl and juice every morning. No repeats, no thinking — just open the door before 9 AM.</p>
     </div>
     <div className="relative mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -319,9 +391,9 @@ export default function Home() {
         { day: "Friday", bowl: "Yogurt Granola Bowl", desc: "Thick curd, crunchy granola and fruit with a little honey.", emoji: "🥣🍯🍓", drinkDesc: "Roasted chana sattu with lemon and mint. Pure protein power.", drinkEmoji: "💪🍋🌿", juice: "Sattu Power", img: "/images/fresh-fruit-bowl.png", tag: "Crunch Day" },
         { day: "Saturday", bowl: "Assam Black Rice Pudding", desc: "Assam black rice cooked in coconut milk with jaggery and elaichi. Our weekend special.", emoji: "🍚🥥", drinkDesc: "Orange and carrot. Bright, sweet and full of vitamin C.", drinkEmoji: "🍊🥕", juice: "Orange Carrot", img: "/images/power-morning-combo.png", tag: "Weekend Special" },
       ].map((item, i) => {
-        const isToday = new Date().getDay() === i + 1;
+        const isToday = !isPreLaunch && new Date().getDay() === i + 1;
         return (
-          <motion.div key={item.day} onClick={() => setSelectedDay(item)} whileHover={{ y: -8 }} transition={{ duration: 0.25 }} className={isToday ? "relative cursor-pointer overflow-hidden rounded-[28px] bg-white p-6 shadow-2xl ring-4 ring-yellow-300" : "relative cursor-pointer overflow-hidden rounded-[28px] bg-white/95 p-6 shadow-lg"}>
+          <motion.div key={item.day} onClick={() => setSelectedDay(item)} initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-40px" }} whileHover={{ y: -8 }} transition={{ duration: 0.25 }} className={isToday ? "relative cursor-pointer overflow-hidden rounded-[28px] bg-white p-6 shadow-2xl ring-4 ring-yellow-300" : "relative cursor-pointer overflow-hidden rounded-[28px] bg-white/95 p-6 shadow-lg"}>
             {isToday && <span className="absolute right-4 top-4 rounded-full bg-yellow-400 px-3 py-1 text-xs font-bold text-gray-900">TODAY</span>}
             <div className="flex items-center gap-4">
               <Image src={item.img} alt={item.bowl} width={160} height={160} className="h-20 w-20 rounded-2xl bg-green-50 object-contain p-1" />
@@ -339,7 +411,7 @@ export default function Home() {
     </div>
     <p className="relative mt-10 text-center font-medium text-green-50">Sundays off, so every week starts fresh. Menu rotates every week.</p>
     <div className="relative mt-8 text-center">
-      <a href={`https://wa.me/916002026780?text=${encodeURIComponent("Hi Fresh 9 🌿 I want to join the ₹99 trial list for the 1 March launch. My name and area: ")}`} target="_blank" className="inline-block rounded-full bg-white px-8 py-4 text-lg font-bold text-green-800 shadow-xl transition hover:scale-105">Join the ₹99 Trial List</a>
+      <a href={trialHref} target="_blank" className="inline-block rounded-full bg-white px-8 py-4 text-lg font-bold text-green-800 shadow-xl transition hover:scale-105">Join the ₹99 Trial List</a>
     </div>
   </div>
 </section>
@@ -385,6 +457,9 @@ export default function Home() {
 
       {/* Step 1 */}
       <motion.div
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-40px" }}
         whileHover={{ y: -10 }}
         className="relative rounded-[32px] border border-gray-100 bg-white p-8 shadow-sm hover:shadow-xl transition"
       >
@@ -403,6 +478,9 @@ export default function Home() {
 
       {/* Step 2 */}
       <motion.div
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-40px" }}
         whileHover={{ y: -10 }}
         className="relative rounded-[32px] border border-gray-100 bg-white p-8 shadow-sm hover:shadow-xl transition"
       >
@@ -421,6 +499,9 @@ export default function Home() {
 
       {/* Step 3 */}
       <motion.div
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-40px" }}
         whileHover={{ y: -10 }}
         className="relative rounded-[32px] border border-gray-100 bg-white p-8 shadow-sm hover:shadow-xl transition"
       >
@@ -458,10 +539,40 @@ export default function Home() {
       300g bowl + 200ml juice, delivered 7–9 AM, Monday to Saturday. Delivery included. Pay in advance by UPI.
     </p>
 
+    {/* Plan calculator */}
+    <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-60px" }} className="mx-auto mt-12 max-w-3xl rounded-[32px] border border-green-100 bg-white p-6 text-left shadow-xl md:p-9">
+      <h3 className="text-center text-2xl font-bold text-gray-900">Build Your Morning 🥣</h3>
+      <p className="mt-1 text-center text-sm text-gray-500">Pick your days, add protein if you like — price updates live.</p>
+      <div className="mt-6 grid grid-cols-3 gap-2 rounded-full bg-green-50 p-1.5" role="tablist" aria-label="Choose plan length">
+        {PLANS.map((x) => (
+          <button key={x.days} onClick={() => setPlanDays(x.days)} aria-pressed={planDays === x.days} className={planDays === x.days ? "rounded-full bg-green-700 py-2.5 font-bold text-white shadow transition" : "rounded-full py-2.5 font-semibold text-gray-600 transition hover:bg-white"}>{x.days} days</button>
+        ))}
+      </div>
+      <input type="range" min={0} max={2} step={1} value={PLANS.findIndex((x) => x.days === planDays)} onChange={(e) => setPlanDays(PLANS[Number(e.target.value)].days)} aria-label="Plan length slider" className="mt-4 w-full accent-green-700" />
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <button onClick={() => setAddEggs(!addEggs)} aria-pressed={addEggs} className={addEggs ? "flex items-center justify-between rounded-[20px] border-2 border-green-700 bg-green-50 px-5 py-4 text-left font-semibold text-gray-800" : "flex items-center justify-between rounded-[20px] border border-gray-200 px-5 py-4 text-left font-semibold text-gray-700 transition hover:border-green-300"}>
+          <span>🥚 Boiled Eggs (2)<span className="block text-sm font-normal text-gray-500">+₹49 per delivery day</span></span><span>{addEggs ? "✅" : "➕"}</span>
+        </button>
+        <button onClick={() => setAddSattu(!addSattu)} aria-pressed={addSattu} className={addSattu ? "flex items-center justify-between rounded-[20px] border-2 border-green-700 bg-green-50 px-5 py-4 text-left font-semibold text-gray-800" : "flex items-center justify-between rounded-[20px] border border-gray-200 px-5 py-4 text-left font-semibold text-gray-700 transition hover:border-green-300"}>
+          <span>💪 Sattu Power<span className="block text-sm font-normal text-gray-500">+₹39 per delivery day</span></span><span>{addSattu ? "✅" : "➕"}</span>
+        </button>
+      </div>
+      <div className="mt-6 rounded-[24px] bg-green-50 p-6 text-center">
+        <p className="text-sm font-semibold uppercase tracking-wide text-green-700">{plan.label} · {plan.deliveries} deliveries · Sunday off</p>
+        <p className="mt-2 text-5xl font-extrabold text-green-800">{inr(planTotal)}</p>
+        <p className="mt-2 font-medium text-gray-600">Just {inr(plan.perBreakfast)} per breakfast{addOnPerDay > 0 ? ` + ${inr(addOnPerDay)}/day add-ons` : ""} · Delivery included</p>
+        {planSaving > 0 && <p className="mt-1 font-bold text-green-700">You save {inr(planSaving)} vs ₹129/day</p>}
+        <a href={`https://wa.me/916002026780?text=${encodeURIComponent(planMessage)}`} target="_blank" className="mt-5 inline-block rounded-full bg-[#25D366] px-8 py-3.5 font-bold text-white shadow-lg transition hover:scale-105">Choose This Plan on WhatsApp</a>
+      </div>
+    </motion.div>
+
     <div className="mt-16 grid gap-8 md:grid-cols-3">
 
       {/* 7 Day */}
       <motion.div
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-40px" }}
         whileHover={{ y: -10 }}
         className="rounded-[32px] border bg-white p-8 shadow-sm hover:shadow-2xl transition"
       >
@@ -486,7 +597,7 @@ export default function Home() {
         </p>
 
         <a
-  href="https://wa.me/916002026780?text=Hi%20Fresh%209%20🌿%20I%20am%20interested%20in%20the%207%20Day%20Trial%20Plan."
+  href="https://wa.me/916002026780?text=Hi%20Fresh%209%20🌿%20I%20am%20interested%20in%20the%207%20Day%20Starter%20Plan."
   target="_blank"
   className="mt-8 block w-full rounded-full bg-green-700 py-3 text-center text-white transition hover:bg-green-800"
 >
@@ -496,6 +607,9 @@ export default function Home() {
 
       {/* 15 Day */}
       <motion.div
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-40px" }}
         whileHover={{ y: -10 }}
         className="rounded-[32px] border bg-white p-8 shadow-sm hover:shadow-2xl transition"
       >
@@ -530,6 +644,9 @@ export default function Home() {
 
       {/* 30 Day */}
       <motion.div
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-40px" }}
         whileHover={{ y: -10 }}
         className="relative rounded-[32px] border-2 border-green-700 bg-gradient-to-b from-green-50 to-white p-8 shadow-xl"
       >
@@ -614,6 +731,9 @@ export default function Home() {
     </div>
   </div>
 </section>
+<div className="mx-auto max-w-4xl px-5 pb-14 md:px-6">
+  <p className="rounded-[24px] bg-green-50 px-6 py-5 text-center font-medium text-gray-700">🏠 Made in our Hatigaon kitchen, prepared fresh every morning. FSSAI registration is in process before launch.</p>
+</div>
 {/* Floating WhatsApp Button */}
 <a
   href="https://wa.me/916002026780?text=Hi%20Fresh%209%20🌿%20I%20would%20like%20to%20know%20more%20about%20healthy%20breakfast%20plans."
@@ -625,7 +745,7 @@ export default function Home() {
 
 {/* Mobile sticky trial bar */}
 <div className="fixed inset-x-0 bottom-0 z-50 border-t border-green-100 bg-white/95 p-3 shadow-2xl backdrop-blur md:hidden">
-  <a href={`https://wa.me/916002026780?text=${encodeURIComponent("Hi Fresh 9 🌿 I want to join the ₹99 trial list for the 1 March launch. My name and area: ")}`} target="_blank" className="flex items-center justify-center gap-2 rounded-full bg-[#25D366] py-3.5 text-base font-bold text-white">
+  <a href={trialHref} target="_blank" className="flex items-center justify-center gap-2 rounded-full bg-[#25D366] py-3.5 text-base font-bold text-white">
     <FaWhatsapp className="text-xl" /> Join the ₹99 Trial List
   </a>
 </div>
